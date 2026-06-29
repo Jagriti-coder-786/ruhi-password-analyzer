@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="PASSVAULT — High-security real-time password strength analyzer, cryptographic entropy calculator, crack time estimator, and strong password generator.">
+<meta name="theme-color" content="#04080f">
+<title>PASSVAULT — Real-Time Password Strength Analyser</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<canvas id="bg"></canvas>
+
+<div class="container">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-badge">
+      <span class="badge-dot"></span>
+      Security Utility · v3.0
+    </div>
+    <h1 class="header-title">PASS<span class="accent">VAULT</span></h1>
+    <div class="header-sub">Real-time password strength analysis</div>
+  </div>
+
+  <!-- Panel -->
+  <div class="panel">
+    <div class="corner-br"></div>
+
+    <!-- Input -->
+    <div class="section-label">
+      <span class="sl-icon">⬡</span> Enter Password
+      <span class="sl-bar"></span>
+    </div>
+    <div class="input-wrapper">
+      <input class="pw-input" type="password" id="pwInput"
+        placeholder="start typing your password..."
+        autocomplete="off" spellcheck="false" aria-label="Password Input">
+      <div class="input-actions">
+        <button class="icon-btn" id="copyInputBtn" title="Copy Password">⎘</button>
+        <button class="icon-btn" id="toggleBtn" title="Show/Hide Password">👁</button>
+        <button class="icon-btn" id="clearBtn" title="Clear Input">✕</button>
+      </div>
+    </div>
+
+    <!-- Strength display -->
+    <div class="section-label">
+      <span class="sl-icon">⬡</span> Strength Analysis
+      <span class="sl-bar"></span>
+    </div>
+    <div class="strength-section">
+      <!-- Circular gauge -->
+      <div class="gauge-wrap">
+        <svg width="90" height="90" viewBox="0 0 90 90" aria-hidden="true">
+          <circle class="gauge-bg" cx="45" cy="45" r="30"
+            stroke-dasharray="188.5" stroke-dashoffset="47.1"
+            style="stroke-dasharray:150;stroke-dashoffset:0"/>
+          <circle class="gauge-arc" id="gaugeArc" cx="45" cy="45" r="30"/>
+        </svg>
+        <div class="gauge-center">
+          <div class="gauge-num" id="gaugeNum">0</div>
+          <div class="gauge-label">/10</div>
+        </div>
+      </div>
+      <div class="strength-info">
+        <div class="strength-word" id="strengthWord">NONE</div>
+        <div class="segments" id="segments"></div>
+        <div class="strength-tip" id="strengthTip">Enter a password to begin analysis.</div>
+      </div>
+    </div>
+
+    <!-- Metrics -->
+    <div class="section-label">
+      <span class="sl-icon">⬡</span> Character Analysis
+      <span class="sl-bar"></span>
+    </div>
+    <div class="metrics">
+      <div class="metric" id="m-length">
+        <div class="metric-icon">📏</div>
+        <div class="metric-key">Length</div>
+        <div class="metric-val" id="mv-length">0</div>
+      </div>
+      <div class="metric" id="m-upper">
+        <div class="metric-icon">🔠</div>
+        <div class="metric-key">Uppercase</div>
+        <div class="metric-val" id="mv-upper">—</div>
+      </div>
+      <div class="metric" id="m-number">
+        <div class="metric-icon">🔢</div>
+        <div class="metric-key">Numbers</div>
+        <div class="metric-val" id="mv-number">—</div>
+      </div>
+      <div class="metric" id="m-special">
+        <div class="metric-icon">✦</div>
+        <div class="metric-key">Symbols</div>
+        <div class="metric-val" id="mv-special">—</div>
+      </div>
+    </div>
+
+    <!-- Security Checks -->
+    <div class="section-label">
+      <span class="sl-icon">⬡</span> Security Checks
+      <span class="sl-bar"></span>
+    </div>
+    <div class="checks-grid">
+      <div class="check" id="c-len"><span class="check-icon">✓</span>Min 8 characters</div>
+      <div class="check" id="c-upper"><span class="check-icon">✓</span>Has uppercase (A–Z)</div>
+      <div class="check" id="c-lower"><span class="check-icon">✓</span>Has lowercase (a–z)</div>
+      <div class="check" id="c-num"><span class="check-icon">✓</span>Has numbers (0–9)</div>
+      <div class="check" id="c-sym"><span class="check-icon">✓</span>Has symbols (!@#…)</div>
+      <div class="check" id="c-long"><span class="check-icon">✓</span>Excellent length (16+)</div>
+      <div class="check" id="c-rep"><span class="check-icon">✓</span>No repeated chars</div>
+      <div class="check" id="c-seq"><span class="check-icon">✓</span>No sequential patterns</div>
+    </div>
+
+    <!-- Stats -->
+    <div class="section-label">
+      <span class="sl-icon">⬡</span> Security Metrics
+      <span class="sl-bar"></span>
+    </div>
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-label">
+          <span class="stat-label-icon">⚡</span> Entropy
+        </div>
+        <div class="stat-val" id="entropy">— bits</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">
+          <span class="stat-label-icon">⏱</span> Est. Crack Time
+        </div>
+        <div class="stat-val" id="crackTime">—</div>
+      </div>
+    </div>
+
+    <!-- Generator -->
+    <div class="gen-section">
+      <div class="gen-row">
+        <div class="gen-title">
+          <span class="gen-title-icon">✦</span> Strong Password Generator
+        </div>
+        <button class="gen-btn" id="genBtn">⚙ Generate</button>
+      </div>
+      
+      <!-- Customization Controls -->
+      <div class="gen-controls">
+        <div class="gen-slider-row">
+          <label for="genLengthSlider">Length: <span id="genLengthVal" class="gen-val-badge">20</span></label>
+          <input type="range" id="genLengthSlider" min="8" max="64" value="20" class="gen-slider">
+        </div>
+        <div class="gen-options-grid">
+          <label class="gen-checkbox-label"><input type="checkbox" id="optUpper" checked> A-Z</label>
+          <label class="gen-checkbox-label"><input type="checkbox" id="optLower" checked> a-z</label>
+          <label class="gen-checkbox-label"><input type="checkbox" id="optNums" checked> 0-9</label>
+          <label class="gen-checkbox-label"><input type="checkbox" id="optSyms" checked> !@#$</label>
+        </div>
+      </div>
+
+      <div class="gen-output">
+        <div class="gen-password" id="genOut" title="Click to use this password">—</div>
+        <button class="copy-btn" id="copyBtn">⎘ Copy</button>
+      </div>
+    </div>
+
+  </div><!-- /panel -->
+
+  <div class="footer">passwords are never stored or transmitted</div>
+</div>
+
+<div class="toast" id="toast">Copied to clipboard!</div>
+
+<script src="script.js"></script>
+</body>
+</html>
